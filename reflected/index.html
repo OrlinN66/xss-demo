@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>TechTalk — Community Forum</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f0f2f5;
+      color: #1c1e21;
+    }
+
+    /* NAV */
+    nav {
+      background: #1877f2;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      height: 56px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 6px rgba(0,0,0,.25);
+    }
+    nav .logo { color: #fff; font-size: 22px; font-weight: 700; letter-spacing: -.5px; flex: 0 0 auto; }
+    nav form { flex: 1; max-width: 420px; display: flex; }
+    nav input {
+      flex: 1;
+      padding: 8px 14px;
+      border: none;
+      border-radius: 20px 0 0 20px;
+      font-size: 14px;
+      outline: none;
+      background: #e4e6eb;
+    }
+    nav button[type=submit] {
+      padding: 8px 16px;
+      background: #145dbf;
+      color: #fff;
+      border: none;
+      border-radius: 0 20px 20px 0;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    nav button[type=submit]:hover { background: #0d4faa; }
+    .nav-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+    .nav-right span { color: #fff; font-size: 14px; }
+    .nav-right a { color: #cfe2ff; font-size: 14px; text-decoration: none; }
+
+    /* LAYOUT */
+    .container { max-width: 900px; margin: 28px auto; padding: 0 16px; display: flex; gap: 20px; }
+    .main { flex: 1; min-width: 0; }
+    .sidebar { width: 240px; flex-shrink: 0; }
+
+    /* SEARCH BANNER */
+    .search-banner {
+      background: #fff3cd;
+      border: 1px solid #ffc107;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      font-size: 14px;
+      display: none;
+    }
+    .search-banner strong { color: #856404; }
+
+    /* POST CARD */
+    .post-card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,.08);
+    }
+    .post-card h3 { font-size: 17px; margin-bottom: 6px; color: #1877f2; }
+    .post-card .meta { font-size: 12px; color: #65676b; margin-bottom: 10px; }
+    .post-card p { font-size: 14px; line-height: 1.6; color: #3c3c3c; }
+    .post-actions { display: flex; gap: 16px; margin-top: 12px; border-top: 1px solid #f0f2f5; padding-top: 10px; }
+    .post-actions button {
+      background: none;
+      border: none;
+      color: #65676b;
+      font-size: 13px;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 4px;
+    }
+    .post-actions button:hover { background: #f0f2f5; color: #1877f2; }
+
+    /* COMMENT SECTION */
+    .comments-section {
+      background: #fff;
+      border-radius: 10px;
+      padding: 18px 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,.08);
+      margin-bottom: 16px;
+    }
+    .comments-section h4 { font-size: 15px; margin-bottom: 14px; border-bottom: 1px solid #f0f2f5; padding-bottom: 10px; }
+
+    .comment { display: flex; gap: 10px; margin-bottom: 14px; }
+    .avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: #1877f2;
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 700;
+      flex-shrink: 0;
+    }
+    .comment-body { flex: 1; }
+    .comment-body .comment-bubble {
+      background: #f0f2f5;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .comment-body .comment-bubble .username { font-weight: 700; font-size: 13px; }
+    .comment-time { font-size: 11px; color: #65676b; margin-top: 3px; margin-left: 4px; }
+
+    /* COMMENT FORM */
+    .comment-form { display: flex; gap: 10px; margin-top: 12px; border-top: 1px solid #f0f2f5; padding-top: 12px; }
+    .comment-form input {
+      flex: 1;
+      padding: 9px 14px;
+      border: 1px solid #ccd0d5;
+      border-radius: 20px;
+      font-size: 14px;
+      outline: none;
+      background: #f0f2f5;
+    }
+    .comment-form input:focus { border-color: #1877f2; background: #fff; }
+    .comment-form button {
+      padding: 9px 18px;
+      background: #1877f2;
+      color: #fff;
+      border: none;
+      border-radius: 20px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .comment-form button:hover { background: #145dbf; }
+
+    /* SIDEBAR */
+    .sidebar-card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,.08);
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+    .sidebar-card h4 { font-size: 14px; font-weight: 700; margin-bottom: 10px; color: #1c1e21; }
+    .tag-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag {
+      background: #e7f3ff;
+      color: #1877f2;
+      border-radius: 12px;
+      padding: 3px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .tag:hover { background: #1877f2; color: #fff; }
+    .sidebar-card ul { list-style: none; }
+    .sidebar-card ul li { padding: 5px 0; border-bottom: 1px solid #f0f2f5; color: #3c3c3c; }
+    .sidebar-card ul li:last-child { border-bottom: none; }
+
+    /* PROFILE BANNER */
+    .profile-banner {
+      background: linear-gradient(135deg, #1877f2, #42b72a);
+      border-radius: 10px;
+      padding: 16px;
+      color: #fff;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+    .profile-banner .pname { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+
+    /* VULN NOTE */
+    .vuln-badge {
+      font-size: 11px;
+      background: #fff3cd;
+      border: 1px solid #ffc107;
+      border-radius: 4px;
+      padding: 2px 6px;
+      color: #856404;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+
+    #comments-list { min-height: 20px; }
+    .no-comments { color: #65676b; font-size: 13px; font-style: italic; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">TechTalk</div>
+  <form onsubmit="doSearch(event)">
+    <input type="text" id="nav-search" placeholder="Search topics, posts…" autocomplete="off" />
+    <button type="submit">Search</button>
+  </form>
+  <div class="nav-right">
+    <span>Welcome, <strong id="display-name">Guest</strong></span>
+    <a href="#" onclick="setUsername()">Change name</a>
+  </div>
+</nav>
+
+<div class="container">
+  <div class="main">
+
+    <!-- REFLECTED XSS: search results banner -->
+    <div class="search-banner" id="search-banner">
+      Showing results for: <strong id="search-term"></strong>
+    </div>
+
+    <!-- POST 1 -->
+    <div class="post-card">
+      <h3>Is React still worth learning in 2026?</h3>
+      <div class="meta">Posted by <strong>alex_dev</strong> · 3 hours ago · 142 views</div>
+      <p>With so many new frameworks popping up every month, I'm curious what the community thinks. I've been using Vue for two years but my new job uses React exclusively…</p>
+      <div class="post-actions">
+        <button>👍 Like (24)</button>
+        <button>💬 Comment</button>
+        <button>↗ Share</button>
+      </div>
+    </div>
+
+    <!-- STORED XSS: comment section -->
+    <div class="comments-section">
+      <h4>Comments</h4>
+      <div id="comments-list"></div>
+      <div class="comment-form">
+        <input type="text" id="comment-input" placeholder="Write a comment…" />
+        <button onclick="postComment()">Post</button>
+      </div>
+    </div>
+
+    <!-- POST 2 -->
+    <div class="post-card">
+      <h3>My home lab setup — 2026 edition</h3>
+      <div class="meta">Posted by <strong>sysadmin_kate</strong> · 1 day ago · 891 views</div>
+      <p>After three years of iterating, I finally feel happy with my rack. Here's what I'm running: Proxmox on a refurbished Dell R730, pfSense for routing, and a 10GbE backbone…</p>
+      <div class="post-actions">
+        <button>👍 Like (67)</button>
+        <button>💬 Comment</button>
+        <button>↗ Share</button>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="sidebar">
+
+    <!-- DOM XSS: profile display from localStorage -->
+    <div class="profile-banner">
+      <div class="pname" id="profile-name">Guest</div>
+      <div>Member since Apr 2026</div>
+    </div>
+
+    <div class="sidebar-card">
+      <h4>Trending tags</h4>
+      <div class="tag-list">
+        <span class="tag" onclick="searchTag(this)">#react</span>
+        <span class="tag" onclick="searchTag(this)">#linux</span>
+        <span class="tag" onclick="searchTag(this)">#security</span>
+        <span class="tag" onclick="searchTag(this)">#devops</span>
+        <span class="tag" onclick="searchTag(this)">#rust</span>
+        <span class="tag" onclick="searchTag(this)">#ai</span>
+      </div>
+    </div>
+
+    <div class="sidebar-card">
+      <h4>Top members this week</h4>
+      <ul>
+        <li>🥇 sysadmin_kate</li>
+        <li>🥈 alex_dev</li>
+        <li>🥉 rustacean99</li>
+        <li>4. devops_maria</li>
+        <li>5. js_enjoyer</li>
+      </ul>
+    </div>
+
+    <div class="sidebar-card" style="font-size:11px;color:#65676b;line-height:1.6;">
+      <strong>✅ XSS fixed</strong><br>
+      All three sinks patched:<br>
+      • <b>Reflected</b> — textContent instead of innerHTML<br>
+      • <b>Stored</b> — DOM nodes, no innerHTML<br>
+      • <b>DOM</b> — textContent for username
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── Reflected XSS ────────────────────────────────────────────
+  function doSearch(e) {
+    if (e) e.preventDefault();
+    const q = document.getElementById("nav-search").value;
+    history.pushState(null, "", "?q=" + encodeURIComponent(q));
+    renderSearch(q);
+  }
+
+  function renderSearch(q) {
+    const banner = document.getElementById("search-banner");
+    const term   = document.getElementById("search-term");
+    if (!q) { banner.style.display = "none"; return; }
+    banner.style.display = "block";
+    term.textContent = q;
+  }
+
+  function searchTag(el) {
+    const tag = el.textContent;
+    document.getElementById("nav-search").value = tag;
+    doSearch(null);
+  }
+
+  // ── DOM XSS ──────────────────────────────────────────────────
+  function setUsername() {
+    const name = prompt("Enter your display name:");
+    if (name === null) return;
+    localStorage.setItem("username", name);
+    renderUsername(name);
+  }
+
+  function renderUsername(name) {
+    document.getElementById("display-name").textContent = name;
+    document.getElementById("profile-name").textContent  = name;
+  }
+
+  // ── Stored XSS ───────────────────────────────────────────────
+  function postComment() {
+    const input = document.getElementById("comment-input");
+    const text  = input.value.trim();
+    if (!text) return;
+
+    const comments = JSON.parse(localStorage.getItem("comments") || "[]");
+    const username  = localStorage.getItem("username") || "Guest";
+    comments.push({ user: username, text, time: new Date().toLocaleTimeString() });
+    localStorage.setItem("comments", JSON.stringify(comments));
+
+    input.value = "";
+    renderComments();
+  }
+
+  function renderComments() {
+    const list     = document.getElementById("comments-list");
+    const comments = JSON.parse(localStorage.getItem("comments") || "[]");
+
+    if (comments.length === 0) {
+      list.innerHTML = '<p class="no-comments">No comments yet. Be the first!</p>';
+      return;
+    }
+
+    list.innerHTML = "";
+    comments.forEach(c => {
+      const wrapper = document.createElement("div");
+      wrapper.className = "comment";
+
+      const avatar = document.createElement("div");
+      avatar.className = "avatar";
+      avatar.textContent = c.user.charAt(0).toUpperCase();
+
+      const body = document.createElement("div");
+      body.className = "comment-body";
+
+      const bubble = document.createElement("div");
+      bubble.className = "comment-bubble";
+
+      const username = document.createElement("div");
+      username.className = "username";
+      username.textContent = c.user;
+
+      const text = document.createElement("span");
+      text.textContent = c.text;
+
+      const time = document.createElement("div");
+      time.className = "comment-time";
+      time.textContent = c.time;
+
+      bubble.appendChild(username);
+      bubble.appendChild(text);
+      body.appendChild(bubble);
+      body.appendChild(time);
+      wrapper.appendChild(avatar);
+      wrapper.appendChild(body);
+      list.appendChild(wrapper);
+    });
+  }
+
+  // ── Init ─────────────────────────────────────────────────────
+  window.onload = function () {
+    // Reflect search from URL
+    const params = new URLSearchParams(window.location.search);
+    const q    = params.get("q");
+    const user = params.get("user");
+
+    if (q) {
+      document.getElementById("nav-search").value = q;
+      renderSearch(q);
+    }
+
+    // DOM XSS via ?user= param
+    const storedName = user || localStorage.getItem("username") || "Guest";
+    if (user) localStorage.setItem("username", user);
+    renderUsername(storedName);
+
+    renderComments();
+  };
+</script>
+</body>
+</html>
